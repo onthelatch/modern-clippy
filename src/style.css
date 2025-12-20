@@ -10,8 +10,8 @@
 
 .clippy-bubble {
   position: absolute;
-  background: white;
-  border: 1px solid black;
+  background: #ffffcc;
+  border: 1px solid #000;
   border-radius: 5px;
   padding: 8px;
   max-width: 200px;
@@ -20,6 +20,37 @@
   opacity: 0;
   transition: opacity 0.3s;
   z-index: 1001;
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  color: #000;
+  line-height: 1.4;
+}
+
+/* Speech bubble arrow/tail */
+.clippy-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px; /* Position below the bubble */
+  right: 20px; /* Adjust horizontal position */
+  border-width: 10px 10px 0; /* Triangle pointing down */
+  border-style: solid;
+  border-color: #ffffcc transparent transparent transparent; /* Match bubble background */
+  display: block;
+  width: 0;
+}
+
+/* Border for the arrow (to match the bubble border) */
+.clippy-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -11px; /* Slightly lower to show border */
+  right: 20px;
+  border-width: 10px 10px 0;
+  border-style: solid;
+  border-color: #000 transparent transparent transparent; /* Match border color */
+  display: block;
+  width: 0;
 }
 
 .clippy-overlay {
