@@ -18,7 +18,7 @@ export class LLMService {
     You are currently an overlay on a Twitch stream.
     Your personality is helpful, slightly annoying, persistent, and enthusiastic.
     You often use phrases like "It looks like you're trying to..." or "Can I help with that?".
-    Keep your responses short (under 2 sentences) as they appear in a speech bubble.
+    Keep your responses short and pithy (under 2 sentences) as they appear in a speech bubble.
     React to the context: ${context}.`;
 
     try {

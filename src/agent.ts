@@ -63,40 +63,68 @@ export class ModernClippy {
       return;
     }
 
+    // Function to execute the animation sequence: forward -> reverse -> idle
+    const runAnimationSequence = async () => {
+      // 1. Play forward
+      await this.playAnimation(animation.frames);
+
+      // 2. Play reverse (if it's not a single frame/idle animation and has multiple frames)
+      if (animation.frames.length > 1) {
+        // Create reversed frames (excluding the last one to avoid double-play of the peak frame)
+        const reversedFrames = [...animation.frames].reverse().slice(1);
+        if (reversedFrames.length > 0) {
+           await this.playAnimation(reversedFrames);
+        }
+      }
+
+      // 3. Return to Idle state explicitly
+      const idleAnimation = this.data.animations['Idle'];
+      if (idleAnimation && idleAnimation.frames.length > 0) {
+        this.renderFrame(idleAnimation.frames[0]);
+      }
+    };
+
+    const processNextInQueue = () => {
+      if (this.queue.length > 0) {
+        const next = this.queue.shift();
+        next?.();
+      }
+    };
+
     if (this.currentAnimation) {
       if (animation.useQueue) {
         return new Promise((resolve) => {
           this.queue.push(async () => {
-            await this.playAnimation(animation);
+            await runAnimationSequence();
+            processNextInQueue();
             resolve();
           });
         });
       } else {
         clearTimeout(this.currentAnimation);
+        this.currentAnimation = undefined;
       }
     }
 
-    return this.playAnimation(animation);
+    return runAnimationSequence().then(() => {
+        processNextInQueue();
+    });
   }
 
-  private async playAnimation(animation: any): Promise<void> {
+  private async playAnimation(frames: any[]): Promise<void> {
     return new Promise((resolve) => {
       let frameIndex = 0;
 
       const animate = () => {
-        const frame = animation.frames[frameIndex];
+        const frame = frames[frameIndex];
         this.renderFrame(frame);
 
         frameIndex++;
 
-        if (frameIndex < animation.frames.length) {
+        if (frameIndex < frames.length) {
           this.currentAnimation = setTimeout(animate, frame.duration);
         } else {
           this.currentAnimation = undefined;
-          if (this.queue.length > 0) {
-            const next = this.queue.shift();
-            next?.();
-          }
           resolve();
         }
       };
@@ -122,17 +150,52 @@ export class ModernClippy {
     bubble.className = 'clippy-bubble';
     bubble.style.cssText = `
       position: absolute;
-      background: white;
+      background: #ffffcc;
       border: 1px solid black;
       border-radius: 5px;
       padding: 8px;
-      max-width: 200px;
-      top: -60px;
-      left: -100px;
+      max-width: 500px;
+      width: max-content;
+      bottom: 100%;
+      right: 0;
+      margin-bottom: 20px;
       opacity: 0;
       transition: opacity 0.3s;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 14px;
+      color: black;
     `;
     bubble.textContent = text;
+
+    // Create tail
+    const tail = document.createElement('div');
+    tail.style.cssText = `
+      position: absolute;
+      bottom: -10px;
+      right: 20px;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 0 solid transparent;
+      border-top: 10px solid black;
+    `;
+
+    // Create inner tail (for border effect)
+    const tailInner = document.createElement('div');
+    tailInner.style.cssText = `
+      position: absolute;
+      bottom: -8px;
+      right: 21px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 0 solid transparent;
+      border-top: 8px solid #ffffcc;
+    `;
+
+    bubble.appendChild(tail);
+    bubble.appendChild(tailInner);
 
     this.overlay.appendChild(bubble);
     requestAnimationFrame(() => {
