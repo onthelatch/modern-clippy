@@ -56,7 +56,7 @@ export class ModernClippy {
     this.container.remove();
   }
 
-  public async play(animationName: string): Promise<void> {
+  public async play(animationName: string, holdDuration: number = 0): Promise<void> {
     const animation = this.data.animations[animationName];
     if (!animation) {
       console.error(`Animation ${animationName} not found`);
@@ -67,6 +67,11 @@ export class ModernClippy {
     const runAnimationSequence = async () => {
       // 1. Play forward
       await this.playAnimation(animation.frames);
+
+      // Hold if requested and if it's not a single-frame animation (like Idle)
+      if (holdDuration > 0 && animation.frames.length > 1) {
+        await new Promise((resolve) => setTimeout(resolve, holdDuration));
+      }
 
       // 2. Play reverse (if it's not a single frame/idle animation and has multiple frames)
       if (animation.frames.length > 1) {
