@@ -122,24 +122,36 @@ class OverlayApp {
   private async handleInteraction(userMessage: string | null, context: string) {
     if (!this.clippy || !this.llm) return;
 
-    // Visual reaction first
+    // Determine target animation
+    let targetAnimation = 'Thinking';
     if (context.includes('celebrating')) {
-      this.clippy.play('Congratulate');
+      targetAnimation = 'Congratulate';
     } else if (context.includes('sad')) {
-      this.clippy.play('GetAttention');
-    } else {
-      this.clippy.play('Thinking');
+      targetAnimation = 'GetAttention';
     }
+
+    // Play Thinking immediately to provide visual feedback during generation
+    // This will run while LLM is generating. If it finishes early, Clippy goes Idle.
+    this.clippy.play('Thinking');
 
     // Generate response
     const prompt = userMessage || "React to the current situation.";
     const response = await this.llm.generateResponse(prompt, context);
 
-    // Speak
-    this.clippy.speak(response);
+    // Calculate duration based on text length (min 10s)
+    const duration = this.calculateDuration(response);
 
-    // Return to idle after speech (handled by speak logic mostly, but we can ensure a nice loop)
-    // The clippy library handles queuing, so we don't need to force Idle immediately.
+    // Play the actual reaction with hold duration
+    this.clippy.play(targetAnimation, duration);
+
+    // Speak with the same duration
+    this.clippy.speak(response, duration);
+  }
+
+  private calculateDuration(text: string): number {
+    const baseDuration = 10000;
+    const charDuration = 50;
+    return Math.max(baseDuration, text.length * charDuration);
   }
 }
 

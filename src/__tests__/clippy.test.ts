@@ -332,4 +332,27 @@ describe('Clippy', () => {
         expect.any(Object)
       );
     });
+
+    // Test hold duration
+    it('should hold animation for specified duration', async () => {
+      const clippy = await initClippy({ basePath: '/static/clippy' });
+      const startTime = Date.now();
+      const holdDuration = 1000;
+
+      await clippy.play('Wave', holdDuration);
+
+      const endTime = Date.now();
+      const elapsed = endTime - startTime;
+
+      // Wave animation is 14 frames * 100ms = 1400ms forward
+      // + 1000ms hold
+      // + 13 frames * 100ms = 1300ms reverse (approx)
+      // Total approx 3700ms
+      // We expect strict > holdDuration
+      expect(elapsed).toBeGreaterThan(holdDuration);
+
+      // We can also check that it finished successfully
+      const agent = document.querySelector('.clippy-agent');
+      expect(agent).toBeDefined();
+    });
 });
